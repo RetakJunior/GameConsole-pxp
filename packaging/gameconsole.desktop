@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GameConsole
+Comment=Browse and launch your local game library
+Exec=gameconsole
+Icon=applications-games
+Terminal=false
+Categories=Game;Utility;

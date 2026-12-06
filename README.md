@@ -1,0 +1,61 @@
+# GameConsole
+
+GameConsole is a native Rust desktop library for keeping installed games in one
+searchable place. It stores its catalog and preferences locally in SQLite and
+does not upload library data.
+
+## Features
+
+- Add, edit, and remove game entries; persist executable, launch arguments,
+  install directory, artwork path, source, and playtime.
+- Search and filter by source, sort by title/recent play/total playtime, and
+  switch grid/list layout and light/dark theme.
+- Display local JPEG, PNG, or WebP artwork (limited to 20 MiB and 4096×4096).
+- Launch executable paths directly without invoking a command shell. Steam
+  entries use the operating system's registered Steam URL handler.
+- Scan local Steam, Epic/Legendary, GOG/Heroic cache, and Lutris manifests, plus
+  an optional folder for executables (up to four levels deep).
+- Track time for processes launched by GameConsole while the app remains open.
+
+## Build and run
+
+Install the current stable Rust toolchain and native GUI prerequisites for
+[eframe](https://github.com/emilk/egui). Then run:
+
+```sh
+cargo run --release
+```
+
+Run the test suite with `cargo test`. On Linux, an X11 or Wayland development
+library and a system graphics driver are required. The Windows build is a
+portable executable; the Linux build is a portable executable plus a desktop
+entry under `packaging/`. No signed installer, AppImage, or distribution
+package is currently produced.
+
+## Data location
+
+The app creates `GameConsole/library.sqlite3` under the platform's local
+application-data directory (`%LOCALAPPDATA%` on Windows and the user's local
+data directory on Linux). SQLite write-ahead logging is enabled. Back up this
+directory to preserve the catalog and preferences.
+
+## Integration and safety notes
+
+Scanning is best-effort and reads local files only. It never authenticates to
+store accounts, downloads metadata, or installs/uninstalls games. Store
+manifest formats vary; unrecognized or incomplete records are skipped. The
+optional folder scan is bounded to four levels and 5,000 entries, but broad
+folders can still take time. Review imported paths before launching them.
+
+Non-Steam launch targets must point to an existing executable, and their
+working directory must exist. Arguments are passed as separate process
+arguments (quotes group text; no shell expansion occurs). Steam URI launching
+depends on the Steam protocol handler being installed. Playtime only covers
+processes launched from this app while it is running; external launches and
+time while GameConsole is closed are not counted. Steam URI launches update
+last-played time but cannot reliably track duration. Artwork is local-only; it
+is neither downloaded nor sourced automatically from store accounts.
+
+The game catalog, settings, and playtime are local. Automatic cloud sync,
+account sign-in, store APIs, achievements, and background playtime recovery
+are not implemented.

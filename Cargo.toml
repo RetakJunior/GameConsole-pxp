@@ -1,0 +1,24 @@
+[package]
+name = "gameconsole"
+version = "0.1.0"
+edition = "2021"
+description = "A native, cross-platform game library"
+license = "MIT"
+
+[dependencies]
+dirs = "6.0"
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+rusqlite = { version = "0.34", features = ["bundled"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+walkdir = "2.5"
+
+[dev-dependencies]
+tempfile = "3.15"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
