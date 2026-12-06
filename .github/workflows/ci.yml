@@ -58,6 +58,7 @@ jobs:
           cp target/release/gameconsole package/
           cp README.md package/
           cp packaging/gameconsole.desktop package/
+          cp assets/gameconsole.svg package/
           tar -czf "${{ matrix.package }}" -C package .
       - name: Package Windows portable build
         if: runner.os == 'Windows'
@@ -66,6 +67,7 @@ jobs:
           New-Item -ItemType Directory -Force package | Out-Null
           Copy-Item target/release/gameconsole.exe package/
           Copy-Item README.md package/
+          Copy-Item assets/gameconsole.svg package/
           Compress-Archive -Path package/* -DestinationPath "${{ matrix.package }}"
       - uses: actions/upload-artifact@v4
         with:

@@ -26,6 +26,7 @@ pub struct GameConsoleApp {
     running: HashMap<i64, RunningGame>,
     artwork_textures: HashMap<String, egui::TextureHandle>,
     artwork_errors: std::collections::HashSet<String>,
+    logo: egui::TextureHandle,
     message: Option<String>,
 }
 
@@ -40,6 +41,12 @@ impl GameConsoleApp {
             .preference()
             .expect("could not read GameConsole preferences");
         set_theme(&cc.egui_ctx, preferences.dark_theme);
+        let logo_pixels = crate::logo::pixels();
+        let logo = cc.egui_ctx.load_texture(
+            "gameconsole-logo",
+            egui::ColorImage::from_rgba_unmultiplied([128, 128], &logo_pixels),
+            egui::TextureOptions::LINEAR,
+        );
         let games = library.games().expect("could not read the game library");
         Self {
             library,
@@ -53,6 +60,7 @@ impl GameConsoleApp {
             running: HashMap::new(),
             artwork_textures: HashMap::new(),
             artwork_errors: std::collections::HashSet::new(),
+            logo,
             message: None,
         }
     }
@@ -362,6 +370,7 @@ impl GameConsoleApp {
     fn render_library(&mut self, ctx: &egui::Context) {
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.horizontal(|ui| {
+                ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(38.0, 38.0)));
                 ui.heading("GameConsole");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button("＋ Add game").clicked() {

@@ -29,8 +29,24 @@ cargo run --release
 Run the test suite with `cargo test`. On Linux, an X11 or Wayland development
 library and a system graphics driver are required. The Windows build is a
 portable executable; the Linux build is a portable executable plus a desktop
-entry under `packaging/`. No signed installer, AppImage, or distribution
-package is currently produced.
+entry and scalable cat icon. Linux users can install these files from the
+extracted archive with:
+
+```sh
+mkdir -p ~/.local/bin ~/.local/share/applications ~/.local/share/icons/hicolor/scalable/apps
+install -m 755 gameconsole ~/.local/bin/gameconsole
+install -m 644 gameconsole.desktop ~/.local/share/applications/
+install -m 644 gameconsole.svg ~/.local/share/icons/hicolor/scalable/apps/gameconsole.svg
+```
+
+No signed installer, AppImage, or distribution package is currently produced.
+
+## Publishing a release
+
+After merging the release-ready commit, push a version tag (for example
+`v0.1.0`). The tag workflow builds Windows and Linux portable archives and
+publishes them to a GitHub Release. Tags containing a hyphen (such as
+`v0.1.0-rc.1`) create prereleases. Releases are not code-signed.
 
 ## Data location
 

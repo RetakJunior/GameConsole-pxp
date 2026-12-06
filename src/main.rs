@@ -1,5 +1,6 @@
 mod app;
 mod integrations;
+mod logo;
 mod model;
 mod storage;
 
@@ -8,6 +9,7 @@ fn main() -> eframe::Result<()> {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_inner_size([1120.0, 760.0])
             .with_min_inner_size([760.0, 520.0])
+            .with_icon(logo::icon_data())
             .with_title("GameConsole"),
         ..Default::default()
     };
