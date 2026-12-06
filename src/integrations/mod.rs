@@ -75,7 +75,7 @@ fn scan_folder(root: &Path) -> Result<Vec<DiscoveredGame>, String> {
             continue;
         }
         games.push(DiscoveredGame {
-            title: stem.replace(['_', '-'], " "),
+            title: display_title(&stem.replace(['_', '-'], " ")),
             source: "Folder scan".into(),
             source_id: entry.path().to_string_lossy().into_owned(),
             executable: entry.path().to_string_lossy().into_owned(),
@@ -85,6 +85,7 @@ fn scan_folder(root: &Path) -> Result<Vec<DiscoveredGame>, String> {
                 .unwrap_or(root)
                 .to_string_lossy()
                 .into_owned(),
+            artwork: String::new(),
         });
     }
     Ok(games)
@@ -145,6 +146,45 @@ pub(super) fn json_string<'a>(value: &'a serde_json::Value, names: &[&str]) -> O
     names
         .iter()
         .find_map(|name| value.get(*name).and_then(serde_json::Value::as_str))
+}
+
+pub(super) fn display_title(title: &str) -> String {
+    title.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+pub(super) fn local_artwork(value: &serde_json::Value, install_dir: Option<&Path>) -> String {
+    const KEYS: &[&str] = &[
+        "coverPath",
+        "cover_path",
+        "artworkPath",
+        "artwork_path",
+        "imagePath",
+        "image_path",
+        "thumbnailPath",
+        "thumbnail_path",
+        "cover",
+        "artwork",
+        "image",
+    ];
+    let nested = value.get("metadata").or_else(|| value.get("Metadata"));
+    for candidate in KEYS.iter().filter_map(|key| {
+        value
+            .get(*key)
+            .and_then(serde_json::Value::as_str)
+            .or_else(|| nested.and_then(|object| object.get(*key)?.as_str()))
+    }) {
+        let candidate_path = Path::new(candidate);
+        if candidate_path.is_file() {
+            return candidate_path.to_string_lossy().into_owned();
+        }
+        if let Some(base) = install_dir {
+            let joined = base.join(candidate_path);
+            if joined.is_file() {
+                return joined.to_string_lossy().into_owned();
+            }
+        }
+    }
+    String::new()
 }
 
 #[cfg(test)]

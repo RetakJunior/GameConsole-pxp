@@ -43,7 +43,7 @@ pub fn discover() -> Result<Vec<DiscoveredGame>, String> {
                 .and_then(|stem| stem.to_str())
                 .unwrap_or(title);
             games.push(DiscoveredGame {
-                title: title.into(),
+                title: super::display_title(title),
                 source: "Lutris".into(),
                 source_id: id.into(),
                 executable: if executable.is_empty() {
@@ -52,8 +52,35 @@ pub fn discover() -> Result<Vec<DiscoveredGame>, String> {
                     PathBuf::from(executable).to_string_lossy().into_owned()
                 },
                 install_dir: install.into(),
+                artwork: local_artwork(&value, install),
             });
         }
     }
     Ok(games)
+}
+
+fn local_artwork(value: &serde_yaml::Value, install_dir: &str) -> String {
+    let game = value.get("game");
+    for candidate in ["cover", "cover_path", "artwork", "icon", "icon_path"]
+        .iter()
+        .filter_map(|key| {
+            value
+                .get(*key)
+                .and_then(serde_yaml::Value::as_str)
+                .or_else(|| {
+                    game.and_then(|game| game.get(*key))
+                        .and_then(serde_yaml::Value::as_str)
+                })
+        })
+    {
+        let path = PathBuf::from(candidate);
+        if path.is_file() {
+            return path.to_string_lossy().into_owned();
+        }
+        let relative = PathBuf::from(install_dir).join(path);
+        if relative.is_file() {
+            return relative.to_string_lossy().into_owned();
+        }
+    }
+    String::new()
 }

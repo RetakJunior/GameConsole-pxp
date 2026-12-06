@@ -2,6 +2,7 @@ mod app;
 mod integrations;
 mod logo;
 mod model;
+mod process_monitor;
 mod storage;
 
 fn main() -> eframe::Result<()> {

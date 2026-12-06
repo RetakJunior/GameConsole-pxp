@@ -24,15 +24,21 @@ pub fn discover() -> Result<Vec<DiscoveredGame>, String> {
             let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
                 continue;
             };
-            let title = super::json_string(&value, &["title", "app_title", "name"]);
+            let title = super::json_string(
+                &value,
+                &["displayName", "display_name", "title", "app_title", "name"],
+            );
             let id = super::json_string(&value, &["app_name", "appName", "id"]);
             let (Some(title), Some(id)) = (title, id) else {
                 continue;
             };
             let install =
                 super::json_string(&value, &["install_path", "installPath"]).unwrap_or_default();
+            if !install.is_empty() && !PathBuf::from(install).is_dir() {
+                continue;
+            }
             games.push(DiscoveredGame {
-                title: title.into(),
+                title: super::display_title(title),
                 source: "Heroic".into(),
                 source_id: id.into(),
                 executable: super::json_string(
@@ -42,6 +48,7 @@ pub fn discover() -> Result<Vec<DiscoveredGame>, String> {
                 .unwrap_or_default()
                 .into(),
                 install_dir: install.into(),
+                artwork: super::local_artwork(&value, Some(&PathBuf::from(install))),
             });
         }
     }

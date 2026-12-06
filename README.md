@@ -8,14 +8,20 @@ does not upload library data.
 
 - Add, edit, and remove game entries; persist executable, launch arguments,
   install directory, artwork path, source, and playtime.
+- Correct imported game titles and covers and protect those changes from
+  subsequent local scans.
 - Search and filter by source, sort by title/recent play/total playtime, and
   switch grid/list layout and light/dark theme.
+- Browse a game details panel, per-source integration summaries, and local
+  playtime statistics.
 - Display local JPEG, PNG, or WebP artwork (limited to 20 MiB and 4096×4096).
 - Launch executable paths directly without invoking a command shell. Steam
   entries use the operating system's registered Steam URL handler.
 - Scan local Steam, Epic/Legendary, GOG/Heroic cache, and Lutris manifests, plus
   an optional folder for executables (up to four levels deep).
-- Track time for processes launched by GameConsole while the app remains open.
+- Track the process tree of games launched by GameConsole, including descendants
+  that continue after a launcher exits. Steam URI launches are tracked only when
+  the game's process can be matched to its known install folder.
 
 ## Build and run
 
@@ -43,10 +49,10 @@ No signed installer, AppImage, or distribution package is currently produced.
 
 ## Publishing a release
 
-After merging the release-ready commit, push a version tag (for example
-`v0.1.0`). The tag workflow builds Windows and Linux portable archives and
-publishes them to a GitHub Release. Tags containing a hyphen (such as
-`v0.1.0-rc.1`) create prereleases. Releases are not code-signed.
+Push a version tag (for example `v0.2.0`) to trigger the release workflow. It
+builds Windows and Linux portable archives and publishes them to a GitHub
+Release. Tags containing a hyphen (such as `v0.2.0-rc.1`) create prereleases.
+Releases are not code-signed.
 
 ## Data location
 
@@ -66,11 +72,11 @@ folders can still take time. Review imported paths before launching them.
 Non-Steam launch targets must point to an existing executable, and their
 working directory must exist. Arguments are passed as separate process
 arguments (quotes group text; no shell expansion occurs). Steam URI launching
-depends on the Steam protocol handler being installed. Playtime only covers
-processes launched from this app while it is running; external launches and
-time while GameConsole is closed are not counted. Steam URI launches update
-last-played time but cannot reliably track duration. Artwork is local-only; it
-is neither downloaded nor sourced automatically from store accounts.
+depends on the Steam protocol handler being installed. Playtime only covers detected process trees launched from this app while it is
+running; external launches and time while GameConsole is closed are not counted.
+Steam URI launches update last-played time and track duration only when the game
+executable is detected under its known install folder. Artwork is local-only;
+store cover metadata is used only when a local image path is available.
 
 The game catalog, settings, and playtime are local. Automatic cloud sync,
 account sign-in, store APIs, achievements, and background playtime recovery

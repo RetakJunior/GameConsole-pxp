@@ -1,5 +1,5 @@
 use crate::model::DiscoveredGame;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 pub fn discover() -> Result<Vec<DiscoveredGame>, String> {
     let mut roots = Vec::new();
@@ -53,13 +53,25 @@ pub fn discover() -> Result<Vec<DiscoveredGame>, String> {
             ) else {
                 continue;
             };
+            if is_non_game(name)
+                || fields
+                    .get("stateflags")
+                    .and_then(|flags| flags.parse::<u32>().ok())
+                    .is_some_and(|flags| flags & 4 == 0)
+            {
+                continue;
+            }
             let directory = manifests.join("common").join(install_dir);
+            if !directory.is_dir() {
+                continue;
+            }
             games.push(DiscoveredGame {
-                title: name.clone(),
+                title: super::display_title(name),
                 source: "Steam".into(),
                 source_id: id.clone(),
                 executable: format!("steam://run/{id}"),
                 install_dir: directory.to_string_lossy().into_owned(),
+                artwork: find_cover(&library, &manifests, id),
             });
         }
     }
@@ -83,9 +95,32 @@ fn parse_key_values(text: &str) -> std::collections::HashMap<String, String> {
         .collect()
 }
 
-#[allow(dead_code)]
-fn is_manifest_under(path: &Path, root: &Path) -> bool {
-    path.starts_with(root)
+fn is_non_game(name: &str) -> bool {
+    let name = name.to_lowercase();
+    [
+        "redistributable",
+        "steam linux runtime",
+        "steamworks common",
+        "proton ",
+        "dedicated server",
+    ]
+    .iter()
+    .any(|fragment| name.contains(fragment))
+}
+
+fn find_cover(library: &std::path::Path, manifests: &std::path::Path, id: &str) -> String {
+    let candidates = [
+        manifests.join(format!("librarycache/{id}_library_600x900.jpg")),
+        manifests.join(format!("librarycache/{id}_library_capsule.jpg")),
+        manifests.join(format!("librarycache/{id}_header.jpg")),
+        library.join(format!("appcache/librarycache/{id}_library_600x900.jpg")),
+        library.join(format!("appcache/librarycache/{id}_library_capsule.jpg")),
+    ];
+    candidates
+        .into_iter()
+        .find(|path| path.is_file())
+        .map(|path| path.to_string_lossy().into_owned())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

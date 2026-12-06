@@ -1,6 +1,6 @@
 [package]
 name = "gameconsole"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "A native, cross-platform game library"
 license = "MIT"
@@ -13,6 +13,7 @@ rusqlite = { version = "0.34", features = ["bundled"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 serde_yaml = "0.9"
+sysinfo = "0.33"
 walkdir = "2.5"
 
 [dev-dependencies]

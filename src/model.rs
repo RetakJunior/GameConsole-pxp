@@ -10,6 +10,8 @@ pub struct Game {
     pub launch_args: String,
     pub install_dir: String,
     pub artwork: String,
+    pub title_override: bool,
+    pub artwork_override: bool,
     pub playtime_seconds: i64,
     pub last_played: Option<i64>,
 }
@@ -44,6 +46,7 @@ pub struct DiscoveredGame {
     pub source_id: String,
     pub executable: String,
     pub install_dir: String,
+    pub artwork: String,
 }
 
 impl From<DiscoveredGame> for Game {
@@ -54,6 +57,7 @@ impl From<DiscoveredGame> for Game {
             source_id: game.source_id,
             executable: game.executable,
             install_dir: game.install_dir,
+            artwork: game.artwork,
             ..Self::default()
         }
     }
